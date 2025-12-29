@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Employee CRUD</title>
+    <style>
+        body { font-family: Arial; background:#f2f2f2; padding:20px; }
+        h2 { text-align:center; }
+        input, button { padding:8px; margin:5px; }
+        table { width:100%; border-collapse:collapse; background:#fff; }
+        th, td { border:1px solid #ccc; padding:8px; text-align:center; }
+        button { cursor:pointer; }
+    </style>
+</head>
+<body>
+
+<h2>Employee Management (Spring Boot)</h2>
+
+<input type="hidden" id="empId">
+
+<input type="text" id="name" placeholder="Name">
+<input type="text" id="department" placeholder="Department">
+<button onclick="saveEmployee()">Save</button>
+
+<br><br>
+
+<table>
+    <thead>
+    <tr>
+        <th>ID</th><th>Name</th><th>Department</th><th>Action</th>
+    </tr>
+    </thead>
+    <tbody id="data"></tbody>
+</table>
+
+<script>
+    const API = "/employees";
+
+    function loadEmployees() {
+        fetch(API)
+            .then(res => res.json())
+            .then(list => {
+                let rows = "";
+                list.forEach(e => {
+                    rows += `
+                <tr>
+                    <td>${e.id}</td>
+                    <td>${e.name}</td>
+                    <td>${e.department}</td>
+                    <td>
+                        <button onclick="edit(${e.id}, '${e.name}', '${e.department}')">Edit</button>
+                        <button onclick="remove(${e.id})">Delete</button>
+                    </td>
+                </tr>`;
+                });
+                document.getElementById("data").innerHTML = rows;
+            });
+    }
+
+    function saveEmployee() {
+        const id = document.getElementById("empId").value;
+        const name = document.getElementById("name").value;
+        const department = document.getElementById("department").value;
+
+        const method = id ? "PUT" : "POST";
+        const url = id ? API + "/" + id : API;
+
+        fetch(url, {
+            method: method,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, department })
+        }).then(() => {
+            clearForm();
+            loadEmployees();
+        });
+    }
+
+    function edit(id, name, department) {
+        document.getElementById("empId").value = id;
+        document.getElementById("name").value = name;
+        document.getElementById("department").value = department;
+    }
+
+    function remove(id) {
+        fetch(API + "/" + id, { method: "DELETE" })
+            .then(() => loadEmployees());
+    }
+
+    function clearForm() {
+        document.getElementById("empId").value = "";
+        document.getElementById("name").value = "";
+        document.getElementById("department").value = "";
+    }
+
+    loadEmployees();
+</script>
+
+</body>
+</html>
